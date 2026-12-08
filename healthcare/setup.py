@@ -132,6 +132,13 @@ data = {
 
 
 def setup_healthcare():
+	if not hmis_owned_doctypes_ready():
+		# A fresh site installs this app before ruphasoft_hmis, which now owns the schema of the
+		# DocTypes this step writes to (healthcare.hmis_owned). They do not exist yet;
+		# after_app_install runs this again once ruphasoft_hmis has created them.
+		print("Healthcare setup waits for ruphasoft_hmis to create its DocTypes.")
+		return
+
 	if frappe.db.exists("Medical Department", "Cardiology"):
 		# already setup
 		return
@@ -146,6 +153,22 @@ def setup_healthcare():
 	setup_domain()
 
 	frappe.clear_cache()
+
+
+def hmis_owned_doctypes_ready():
+	"""True once every DocType this install step writes to is installed. Checks the DocType
+	records, not tables: Patient History Settings is a Single and has no table."""
+	from healthcare.hmis_owned import SETUP_NEEDS
+
+	return all(frappe.db.exists("DocType", doctype) for doctype in SETUP_NEEDS)
+
+
+def after_app_install(app_name):
+	"""Run this app's install step once the DocTypes it writes to exist (see setup_healthcare)."""
+	if app_name == "healthcare" or "healthcare" not in frappe.get_installed_apps():
+		return
+	if hmis_owned_doctypes_ready():
+		setup_healthcare()
 
 
 def setup_domain():
@@ -730,7 +753,11 @@ def setup_patient_history_settings():
 
 	settings = frappe.get_single("Patient History Settings")
 	configuration = get_patient_history_config()
+	# ruphasoft_hmis may have added rows for the same document types already.
+	present = {row.document_type for row in settings.standard_doctypes}
 	for dt, config in configuration.items():
+		if dt in present:
+			continue
 		settings.append(
 			"standard_doctypes",
 			{"document_type": dt, "date_fieldname": config[0], "selected_fields": json.dumps(config[1])},

@@ -71,6 +71,8 @@ doctype_js = {"Sales Invoice": "public/js/sales_invoice.js"}
 
 # before_install = "healthcare.install.before_install"
 after_install = "healthcare.setup.setup_healthcare"
+# Runs the install step after ruphasoft_hmis installs: it owns the schema this step writes to.
+after_app_install = "healthcare.setup.after_app_install"
 
 # Uninstallation
 # ------------
