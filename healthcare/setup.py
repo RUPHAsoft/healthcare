@@ -164,8 +164,12 @@ def hmis_owned_doctypes_ready():
 
 
 def after_app_install(app_name):
-	"""Run this app's install step once the DocTypes it writes to exist (see setup_healthcare)."""
-	if app_name == "healthcare" or "healthcare" not in frappe.get_installed_apps():
+	"""Run this app's install step once the DocTypes it writes to exist (see setup_healthcare).
+
+	Only for ruphasoft_hmis, the app that brings those DocTypes. frappe calls this hook for
+	every app installed later (or reinstalled with --force); re-running the whole seed then
+	would restore departments, dosages and durations a site had deliberately removed."""
+	if app_name != "ruphasoft_hmis" or "healthcare" not in frappe.get_installed_apps():
 		return
 	if hmis_owned_doctypes_ready():
 		setup_healthcare()

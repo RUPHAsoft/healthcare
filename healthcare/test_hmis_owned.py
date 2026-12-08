@@ -78,5 +78,12 @@ class HmisOwnedSchemaTests(unittest.TestCase):
 		self.assertIn("present", src)
 		self.assertIn("if dt in present", src)
 
+	def test_after_app_install_runs_for_ruphasoft_hmis_only(self):
+		# frappe fires it for every later install; a full reseed would undo a site's deletions.
+		with open(os.path.join(APP, "setup.py")) as fh:
+			setup = ast.parse(fh.read())
+		fn = next(n for n in setup.body if isinstance(n, ast.FunctionDef) and n.name == "after_app_install")
+		self.assertIn("app_name != 'ruphasoft_hmis'", ast.unparse(fn))
+
 if __name__ == "__main__":
 	unittest.main()
