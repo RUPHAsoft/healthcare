@@ -924,6 +924,9 @@ def before_tests():
 
 
 def create_healthcare_service_unit_tree_root(doc, method=None):
+	# ruphasoft_hmis ships this DocType; a Company made before it is installed has none yet.
+	if not frappe.db.exists("DocType", "Healthcare Service Unit"):
+		return
 	record = [
 		{
 			"doctype": "Healthcare Service Unit",
