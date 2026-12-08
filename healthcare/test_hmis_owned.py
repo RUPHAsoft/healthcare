@@ -8,7 +8,7 @@ import json
 import os
 import unittest
 
-from healthcare.hmis_owned import HMIS_OWNED_DOCTYPES, SETUP_NEEDS
+from healthcare.hmis_owned import HMIS_OWNED_DOCTYPES, HMIS_OWNED_DOCUMENTS, SETUP_NEEDS
 
 APP = os.path.dirname(os.path.abspath(__file__))
 
@@ -84,6 +84,24 @@ class HmisOwnedSchemaTests(unittest.TestCase):
 			setup = ast.parse(fh.read())
 		fn = next(n for n in setup.body if isinstance(n, ast.FunctionDef) and n.name == "after_app_install")
 		self.assertIn("app_name != 'ruphasoft_hmis'", ast.unparse(fn))
+
+	def test_no_standard_document_ruphasoft_hmis_owns_ships_here(self):
+		# A Report, Page, Dashboard Chart, Number Card ... shipped by both apps keeps whichever
+		# copy has the newest "modified", and leaves the record on this module.
+		owned = set(HMIS_OWNED_DOCUMENTS)
+		shipped = []
+		for root, _dirs, files in os.walk(APP):
+			for f in files:
+				if f != os.path.basename(root) + ".json":
+					continue
+				try:
+					with open(os.path.join(root, f)) as fh:
+						doc = json.load(fh)
+				except ValueError:
+					continue
+				if isinstance(doc, dict) and (doc.get("doctype"), doc.get("name")) in owned:
+					shipped.append(os.path.relpath(os.path.join(root, f), APP))
+		self.assertEqual(shipped, [])
 
 if __name__ == "__main__":
 	unittest.main()

@@ -77,3 +77,30 @@ SETUP_NEEDS = (
 	"Patient History Settings",
 	"Healthcare Service Unit",
 )
+
+
+# Other standard documents ruphasoft_hmis ships under the same name (doctype, name). Only their
+# JSON is gone from this app: frappe imports such a document when the file's "modified" is newer
+# than the database's, so two copies made the newest one win forever and left the record on the
+# Healthcare module. Their .py/.js stay, so a site whose record still names this module keeps
+# working until the ruphasoft_hmis copy has been imported there.
+HMIS_OWNED_DOCUMENTS = (
+	("Dashboard Chart", "Clinical Procedures"),
+	("Dashboard Chart", "Clinical Procedures Status"),
+	("Dashboard Chart", "Department wise Patient Appointments"),
+	("Dashboard Chart", "Diagnoses"),
+	("Dashboard Chart", "In-Patient Status"),
+	("Dashboard Chart", "Lab Tests"),
+	("Dashboard Chart", "Patient Appointments"),
+	("Dashboard Chart", "Symptoms"),
+	("Dashboard Chart Source", "Department wise Patient Appointments"),
+	("Number Card", "Appointments to Bill"),
+	("Number Card", "Open Appointments"),
+	("Number Card", "Total Outgoing Bills"),
+	("Number Card", "Total Patients"),
+	("Number Card", "Total Stock Value"),
+	("Page", "patient_history"),
+	("Report", "Diagnosis Trends"),
+	("Report", "Lab Test Report"),
+	("Report", "Patient Appointment Analytics"),
+)
